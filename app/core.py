@@ -198,12 +198,13 @@ def evaluate_change(pccp: PredeterminedChangeControlPlan, change: ProposedChange
     if violated:
         reasons.append("expected deltas exceed performance boundaries")
     # ponytail: SOP gaps only demote the band; deciding what a gap means is the human's job.
-    gaps = change.sop_review.gaps() if change.sop_review else []
+    review = change.sop_review
+    gaps = review.gaps() if review else []
     band = ConfidenceBand.AMBIGUOUS if gaps else ConfidenceBand.HIGH
     sop_note = (
-        f" Governing SOP {change.sop_review.sop_file!r} rated {change.sop_review.overall_status} "
+        f" Governing SOP {review.sop_file!r} rated {review.overall_status} "
         f"by sop-review-tool with {len(gaps)} gap(s); LLM first-pass, human review required."
-        if gaps
+        if review and gaps
         else ""
     )
     if reasons:
